@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Link Converter</title>
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="icon.png">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #38bdf8;
+      margin-top: 30px;
+    }
+    input, button, textarea {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+    }
+    input {
+      width: 90%;
+      max-width: 600px;
+    }
+    button {
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #0ea5e9;
+    }
+    .output-box {
+      width: 90%;
+      max-width: 600px;
+      margin-top: 15px;
+      padding: 15px;
+      background: #1e293b;
+      border-radius: 10px;
+    }
+    .output-item {
+      margin-bottom: 15px;
+    }
+    textarea {
+      width: 100%;
+      height: 80px;
+      resize: none;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    footer {
+      margin-top: auto;
+      padding: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <h1>YouTube Link Converter</h1>
+  <input id="ytInput" type="text" placeholder="Paste your YouTube link here...">
+  <button onclick="convertLink()">Convert</button>
+
+  <div id="output" class="output-box" style="display:none;"></div>
+
+  <footer>
+    Created by Jack
+  </footer>
+
+  <script>
+    function convertLink() {
+      const input = document.getElementById("ytInput").value.trim();
+      const outputBox = document.getElementById("output");
+      
+      // Regex to catch YouTube video IDs
+      const regex = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([a-zA-Z0-9_-]{11})/;
+      const match = input.match(regex);
+
+      if (match && match[1]) {
+        const videoId = match[1];
+        const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        const embedUrl = `https://www.youtube.com/embed/${videoId}`;
+        const iframe = `<iframe width="560" height="315" src="${embedUrl}" frameborder="0" allowfullscreen></iframe>`;
+
+        outputBox.style.display = "block";
+        outputBox.innerHTML = `
+          <div class="output-item">
+            <label>▶ Watch URL</label>
+            <textarea readonly id="watchUrl">${watchUrl}</textarea>
+            <button onclick="copyText('watchUrl')">Copy</button>
+          </div>
+          <div class="output-item">
+            <label>▶ Embed URL</label>
+            <textarea readonly id="embedUrl">${embedUrl}</textarea>
+            <button onclick="copyText('embedUrl')">Copy</button>
+          </div>
+          <div class="output-item">
+            <label>▶ Iframe Code</label>
+            <textarea readonly id="iframeCode">${iframe}</textarea>
+            <button onclick="copyText('iframeCode')">Copy</button>
+          </div>
+        `;
+      } else {
+        outputBox.style.display = "block";
+        outputBox.innerHTML = "<p>❌ Invalid YouTube link. Try again.</p>";
+      }
+    }
+
+    function copyText(elementId) {
+      const textArea = document.getElementById(elementId);
+      textArea.select();
+      document.execCommand("copy");
+      alert("✅ Copied to clipboard!");
+    }
+  </script>
+</body>
+</html>
